@@ -205,9 +205,26 @@ if (Test-Path $sign) { & $sign -Files $toSign } else { Note 'Not signed (no buil
 Step 'Zipping for upload'
 $suffix = if ($Product -eq 'Both') { '' } else { "-$Product" }
 $zip = Join-Path $outRoot ("ABSwitchBack-{0}{1}.bundle.zip" -f $version, $suffix)
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::CreateFromDirectory($bundle, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $true)
-Ok ("{0}  ({1:N1} MB)" -f $zip, ((Get-Item $zip).Length / 1MB))
+# Entry names are written by hand with '/' separators. ZipFile.CreateFromDirectory on .NET Framework
+# (Windows PowerShell 5.1) stores 'ABSwitchBack.bundle\Contents\...', which breaks the zip spec: a tool
+# outside Windows reads every file as one flat name and loses the bundle's folders.
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+if (Test-Path $zip) { Remove-Item $zip -Force }
+$bundleParent = Split-Path $bundle -Parent
+$stream = [System.IO.File]::Open($zip, [System.IO.FileMode]::CreateNew)
+$archive = New-Object System.IO.Compression.ZipArchive($stream, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    Get-ChildItem $bundle -Recurse -File | Sort-Object FullName | ForEach-Object {
+        $entry = $_.FullName.Substring($bundleParent.Length).TrimStart('\', '/').Replace('\', '/')
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $_.FullName, $entry, [System.IO.Compression.CompressionLevel]::Optimal)
+    }
+}
+finally { $archive.Dispose(); $stream.Dispose() }
+$read = [System.IO.Compression.ZipFile]::OpenRead($zip)
+try { $bad = @($read.Entries | Where-Object { $_.FullName.Contains('\') }).Count; $count = $read.Entries.Count }
+finally { $read.Dispose() }
+if ($bad) { Die "$zip has $bad entries with '\' in their names." }
+Ok ("{0}  ({1:N1} MB, {2} files, '/' paths)" -f $zip, ((Get-Item $zip).Length / 1MB), $count)
 
 Write-Host ''
 Write-Host '  Bundle ready. To try it locally, uninstall the GitHub .msi first (same add-in id and plugin),'
