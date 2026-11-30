@@ -1,4 +1,4 @@
-"""Draws the Autodesk Marketplace icon for AB SwitchBack: assets/store_icon_<size>.png.
+"""Draws AB SwitchBack's icon: assets/store_icon_<size>.png (Marketplace) and switchback_<size> (ribbon).
 
 The store's review refuses text in an app icon (AB MEP Supports, 2026-11), so this one has none:
 the AB Adv Tools tile - a blue frame round a dark tile that darkens downwards, as in abadv_256.png
@@ -9,6 +9,7 @@ each other: picked in one application, found in the other.
 """
 import math
 import os
+import struct
 from PIL import Image, ImageDraw
 
 ACCENT = (31, 111, 235)
@@ -65,6 +66,29 @@ def cube(d, cx, cy, e):
     d.polygon(right, fill=(20, 80, 180))
 
 
+def save_bitmap_ico(icon, path):
+    """One-image .ico with a 32-bit DIB, like the other ribbon icons. Pillow writes PNG-compressed
+    entries, which older .NET icon loaders do not all read."""
+    size = icon.size[0]
+    rgba = icon.convert("RGBA")
+    rows = []
+    for y in range(size - 1, -1, -1):                      # DIBs are stored bottom-up
+        row = bytearray()
+        for x in range(size):
+            r, g, b, a = rgba.getpixel((x, y))
+            row += bytes((b, g, r, a))
+        rows.append(bytes(row))
+    pixels = b"".join(rows)
+    mask_row = ((size + 31) // 32) * 4                      # 1-bit AND mask, all zero: alpha decides
+    mask = bytes(mask_row * size)
+    header = struct.pack("<IiiHHIIiiII", 40, size, size * 2, 1, 32, 0, len(pixels) + len(mask), 0, 0, 0, 0)
+    image = header + pixels + mask
+    with open(path, "wb") as f:
+        f.write(struct.pack("<HHH", 0, 1, 1))
+        f.write(struct.pack("<BBBBHHII", size, size, 0, 0, 1, 32, len(image), 6 + 16))
+        f.write(image)
+
+
 def main():
     img = tile()
     d = ImageDraw.Draw(img)
@@ -78,6 +102,15 @@ def main():
     for size in (256, 120, 64, 32, 16):
         img.resize((size, size), Image.LANCZOS).save(os.path.join(out, "store_icon_%d.png" % size))
     print("assets/store_icon_{256,120,64,32,16}.png")
+
+    # The same icon on the ribbon (Navisworks' Revit Target button). It replaces logo_16/32, whose
+    # "R" and "N" read as the Revit and Navisworks logos - the Marketplace review (2026-11-30) forbids
+    # Autodesk product logos in an app's interface.
+    for size in (16, 32):
+        icon = img.resize((size, size), Image.LANCZOS)
+        icon.save(os.path.join(out, "switchback_%d.png" % size))
+        save_bitmap_ico(icon, os.path.join(out, "switchback_%d.ico" % size))
+    print("assets/switchback_{16,32}.{png,ico}")
 
 
 if __name__ == "__main__":

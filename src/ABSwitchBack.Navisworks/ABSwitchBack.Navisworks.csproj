@@ -98,10 +98,10 @@
     copy of each image in the repository.
   -->
   <ItemGroup>
-    <None Include="$(RepoRoot)assets\logo_16.ico" Link="Images\logo_16.ico">
+    <None Include="$(RepoRoot)assets\switchback_16.ico" Link="Images\switchback_16.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="$(RepoRoot)assets\logo_32.ico" Link="Images\logo_32.ico">
+    <None Include="$(RepoRoot)assets\switchback_32.ico" Link="Images\switchback_32.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="$(RepoRoot)assets\status_16.ico" Link="Images\status_16.ico">

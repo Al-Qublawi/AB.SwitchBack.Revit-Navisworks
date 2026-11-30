@@ -92,7 +92,9 @@ namespace ABSwitchBack.Navisworks
     [RibbonTab(NavisworksAdvTools.RibbonTabId, DisplayName = NavisworksAdvTools.RibbonTabTitle, LoadForCanExecute = true)]
     [Command("ID_ABSB_Target",
         DisplayName = "Revit Target",
-        Icon = "logo_16.ico", LargeIcon = "logo_32.ico",
+        // SwitchBack's own icon. Not logo_16/32: their "R" and "N" read as the Revit and Navisworks
+        // logos, which the Marketplace forbids in an app's interface.
+        Icon = "switchback_16.ico", LargeIcon = "switchback_32.ico",
         LoadForCanExecute = true,
         ToolTip = "Choose which running Revit instance receives the elements you click.")]
     [Command("ID_ABSB_Settings",
@@ -160,6 +162,23 @@ namespace ABSwitchBack.Navisworks
             }
 
             return 0;
+        }
+
+        /// <summary>
+        /// F1 over a SwitchBack button: Navisworks asks the plugin that owns the command. Every
+        /// SwitchBack command opens the user guide (the Marketplace requires F1 help on each one).
+        /// </summary>
+        public override bool TryShowCommandHelp(string name)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(name) || name.IndexOf("ID_ABSB_", StringComparison.Ordinal) < 0) return false;
+                return ABSwitchBack.Core.Branding.OpenHelp();
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static void ShowStatus()

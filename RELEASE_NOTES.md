@@ -1,3 +1,15 @@
+# AB SwitchBack 1.4.1
+
+Everything in 1.4.0 below, plus the two changes the Autodesk Marketplace review asked for:
+
+- **F1 help in Navisworks.** F1 over any SwitchBack button opens the user guide, as it already did
+  in Revit.
+- **SwitchBack's own icon on the Revit Target button.** The old one carried an "R" and an "N" that
+  read as the Revit and Navisworks logos; it is now the arrows-round-a-cube icon of the Marketplace
+  listing.
+
+---
+
 # AB SwitchBack 1.4.0
 
 Ctrl+click an element in Navisworks and the paired Revit session selects it, section boxes it and

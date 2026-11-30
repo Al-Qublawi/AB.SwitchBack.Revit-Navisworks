@@ -157,12 +157,12 @@ It never closes Revit or Navisworks for you: if they hold SwitchBack's files, Wi
 close them (or to finish after a restart), so nobody loses unsaved work.
 
 ```bash
-msiexec /i AB.SwitchBack-1.4.0.msi /qn                          :: Everyone (elevated prompt)
-msiexec /i AB.SwitchBack-1.4.0.msi /qn MSIINSTALLPERUSER=1      :: Only me (Revit only)
-msiexec /i AB.SwitchBack-1.4.0.msi /qn REVIT2021=0 NWMANAGE2027=0   :: leave releases out
-msiexec /i AB.SwitchBack-1.4.0.msi /qn KEEPEARLIER=1            :: keep a Setup.exe copy (not recommended)
-msiexec /x AB.SwitchBack-1.4.0.msi /qn                          :: uninstall
-msiexec /i AB.SwitchBack-1.4.0.msi /l*v setup.log               :: with a log
+msiexec /i AB.SwitchBack-1.4.1.msi /qn                          :: Everyone (elevated prompt)
+msiexec /i AB.SwitchBack-1.4.1.msi /qn MSIINSTALLPERUSER=1      :: Only me (Revit only)
+msiexec /i AB.SwitchBack-1.4.1.msi /qn REVIT2021=0 NWMANAGE2027=0   :: leave releases out
+msiexec /i AB.SwitchBack-1.4.1.msi /qn KEEPEARLIER=1            :: keep a Setup.exe copy (not recommended)
+msiexec /x AB.SwitchBack-1.4.1.msi /qn                          :: uninstall
+msiexec /i AB.SwitchBack-1.4.1.msi /l*v setup.log               :: with a log
 ```
 
 Release properties: `REVIT2020` … `REVIT2027`, `NWMANAGE2024` … `NWMANAGE2027`,
